@@ -86,7 +86,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
 .sound[aria-pressed="false"] { color: var(--mist); opacity: .75; }
 
 /* ---------- Intro scenes ---------- */
-.intro { display: grid; min-height: calc(100svh - 128px); }
+.opening { display: grid; min-height: calc(100svh - 128px); }
 .scene { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; min-width: 0; }
 .scene.in { animation: sceneIn .8s cubic-bezier(.2,.9,.25,1) both; }
 .scene.out { animation: sceneOut .55s ease both; pointer-events: none; }
@@ -445,7 +445,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
 <div class="wrap">
 
   <!-- Intro -->
-  <div class="intro" id="cover">
+  <div class="opening" id="cover">
 
     <section class="scene" id="sc-env">
       <p class="hello">Curiouser and curiouser…</p>
