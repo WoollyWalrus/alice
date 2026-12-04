@@ -85,21 +85,85 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
 .sound svg { width: 16px; height: 16px; }
 .sound[aria-pressed="false"] { color: var(--mist); opacity: .75; }
 
-/* ---------- Cover ---------- */
-.cover {
-  min-height: calc(100svh - 92px);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 20px; text-align: center;
-  transition: transform 1s cubic-bezier(.6,-0.25,.7,1), opacity .9s ease;
-  transform-origin: 50% 58%;
-}
-.cover.shrinking { transform: scale(.03) rotate(-14deg); opacity: 0; }
-.cover .hello { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--rose); margin: 0; }
-.cover h1 {
+/* ---------- Intro scenes ---------- */
+.intro { display: grid; min-height: calc(100svh - 128px); }
+.scene { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; min-width: 0; }
+.scene.in { animation: sceneIn .8s cubic-bezier(.2,.9,.25,1) both; }
+.scene.out { animation: sceneOut .55s ease both; pointer-events: none; }
+@keyframes sceneIn { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes sceneOut { to { opacity: 0; transform: translateY(-20px) scale(.97); } }
+.scene .hello { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--rose); margin: 0; }
+.scene h1 {
   font-family: var(--display); font-weight: 400; margin: 0;
   font-size: clamp(2rem, 9vw, 2.6rem); line-height: 1.05; color: var(--card);
   text-wrap: balance; text-shadow: 0 0 24px rgba(255,217,138,.35);
 }
+.scene .tap { font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--glow); margin: 0; min-height: 1.4em; }
+
+/* Envelope */
+.envelope {
+  position: relative; width: min(300px, 82vw); aspect-ratio: 3 / 2; max-width: 100%;
+  background: none; border: 0; padding: 0; animation: bob 3.6s ease-in-out infinite;
+}
+.envelope.open { animation: none; }
+.env-back, .env-front, .env-flap, .env-letter { position: absolute; display: block; }
+.env-back { inset: 0; background: #e6d4ad; border-radius: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 50px rgba(255,217,138,.22); }
+.env-letter {
+  left: 7%; right: 7%; top: 8%; bottom: 8%; z-index: 1; background: var(--card); border-radius: 4px;
+  font-family: var(--script); color: var(--crimson); font-size: 1.7rem; padding-top: 8%;
+  transition: transform .9s cubic-bezier(.3,1.25,.5,1);
+}
+.env-front {
+  inset: 0; z-index: 2; border-radius: 6px;
+  background: linear-gradient(170deg, #f7ecd2, #ead8b2);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8%;
+}
+.env-front span { font-family: var(--script); font-size: 2.3rem; color: var(--ink); line-height: 1; }
+.env-flap {
+  left: 0; right: 0; top: 0; height: 58%; z-index: 3;
+  background: linear-gradient(180deg, #f1e2c1, #dcc79c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0;
+  transition: transform .6s ease;
+}
+.envelope.open .env-flap { transform: rotateX(180deg); }
+.envelope.lifted .env-flap { z-index: 0; }
+.envelope.lifted .env-letter { transform: translateY(-42%); }
+.seal {
+  position: absolute; left: 50%; top: 58%; width: 56px; height: 56px; margin: -28px 0 0 -28px; z-index: 4;
+  border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 38% 32%, #e3506a, var(--crimson) 55%, var(--crimson-2));
+  display: grid; place-items: center; color: #fbd6dd; font-size: 1.5rem; line-height: 1;
+  box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 0 0 4px rgba(0,0,0,.12);
+  transition: transform .35s ease, opacity .35s ease; animation: pulse 2s ease-in-out infinite;
+}
+.envelope.open .seal { transform: scale(1.5) rotate(25deg); opacity: 0; animation: none; }
+@keyframes pulse { 0%,100% { box-shadow: 0 3px 8px rgba(0,0,0,.35), 0 0 0 0 rgba(255,217,138,.55); } 50% { box-shadow: 0 3px 8px rgba(0,0,0,.35), 0 0 0 14px rgba(255,217,138,0); } }
+
+/* Letter */
+.letter {
+  position: relative; width: 100%; max-width: 360px; text-align: left; cursor: pointer;
+  background: linear-gradient(175deg, var(--card), var(--card-2)); color: var(--ink);
+  border-radius: 6px; padding: 30px 26px 24px; transform: rotate(-1deg);
+  box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 60px rgba(255,217,138,.15);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.letter::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(209,162,69,.6); border-radius: 3px; pointer-events: none; }
+.letter p { margin: 0; font-family: var(--serif); font-size: 1.22rem; line-height: 1.4; }
+.letter .dear { font-family: var(--script); font-size: 2.4rem; color: var(--crimson); line-height: 1; }
+.letter .sig { font-family: var(--script); font-size: 2.6rem; color: var(--crimson); text-align: right; line-height: 1; }
+.letter .ln { opacity: 0; transform: translateY(8px); transition: opacity 1s ease, transform 1s ease; }
+.letter .ln.show { opacity: 1; transform: none; }
+.next {
+  background: var(--glow); color: var(--night); border: 0; border-radius: 999px; padding: 13px 28px;
+  font-weight: 700; letter-spacing: .04em; box-shadow: 0 0 30px rgba(255,217,138,.35);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.next.wait { opacity: 0; transform: translateY(10px); pointer-events: none; }
+
+/* Bottle */
+#sc-bottle { transition: transform 1s cubic-bezier(.6,-0.25,.7,1), opacity .9s ease; transform-origin: 50% 58%; }
+#sc-bottle.shrinking { transform: scale(.03) rotate(-14deg); opacity: 0; }
 .bottle-btn {
   background: none; border: 0; padding: 10px; border-radius: 28px;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
@@ -110,9 +174,42 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
 .bottle-btn.holding svg { filter: drop-shadow(0 0 34px rgba(255,217,138,.7)); }
 @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
 @keyframes wobble { 0%,100% { transform: rotate(-3deg) scale(1.03); } 50% { transform: rotate(3deg) scale(1.03); } }
-.cover .tap { font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; color: var(--glow); margin: 0; min-height: 1.4em; }
 .hold-bar { width: 160px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
 .hold-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--rose), var(--glow)); }
+
+/* Little door and key */
+.door-stage { position: relative; width: 240px; max-width: 100%; height: 390px; display: flex; flex-direction: column; align-items: center; }
+.door-frame {
+  position: relative; margin-top: 12px; width: 170px; height: 240px; border-radius: 85px 85px 6px 6px; perspective: 700px;
+  box-shadow: 0 0 0 9px #2a1f45, 0 0 0 11px var(--gold), 0 0 50px rgba(255,217,138,.3);
+}
+.door-frame.grow { animation: doorGrow 1.2s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes doorGrow { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.door-light { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 60%, #fffaf0, var(--glow) 40%, var(--rose) 85%); }
+.door {
+  position: absolute; inset: 0; border-radius: inherit; transform-origin: 0 50%;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0 2px, transparent 2px 42px), linear-gradient(160deg, #8f5e36, #553319);
+  box-shadow: inset 0 0 0 6px rgba(0,0,0,.22), inset 0 0 0 7px rgba(209,162,69,.35);
+  transition: transform 1.3s cubic-bezier(.5,0,.2,1);
+}
+.door.open { transform: rotateY(-110deg); }
+.knob { position: absolute; right: 18px; top: 47%; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0b8, var(--gold) 50%, #8a6420); }
+.keyhole { position: absolute; right: 18px; top: calc(47% + 24px); width: 15px; height: 22px; border-radius: 4px; transition: filter .2s; }
+.keyhole::before { content: ""; position: absolute; left: 2.5px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #140a05; }
+.keyhole::after { content: ""; position: absolute; left: 3.5px; top: 6px; width: 8px; height: 14px; background: #140a05; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.keyhole.near { filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)); }
+.key {
+  position: absolute; left: 50%; bottom: 18px; width: 100px; height: 46px; margin-left: -50px; z-index: 5;
+  background: none; border: 0; padding: 0; border-radius: 12px; transform-origin: 88% 50%;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  filter: drop-shadow(0 0 14px rgba(255,217,138,.65));
+}
+.key svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.key.idle svg { animation: keyFloat 2.6s ease-in-out infinite; }
+.key.snap { transition: transform .55s cubic-bezier(.3,1.3,.5,1), opacity .4s ease; }
+@keyframes keyFloat { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
+.flood { position: fixed; inset: 0; z-index: 55; pointer-events: none; opacity: 0; transition: opacity .8s ease; background: radial-gradient(circle at 50% 45%, #fffaf0, var(--glow) 45%, var(--rose) 100%); }
+.flood.on { opacity: 1; }
 
 /* ---------- Falling ---------- */
 .fall { position: fixed; inset: 0; z-index: 50; background: #0b0716; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
@@ -343,41 +440,94 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
   <div class="fall-text"><span>Down, down, down…</span><span>Would the fall never come to an end?</span></div>
 </div>
 
+<div class="flood" id="flood" aria-hidden="true"></div>
+
 <div class="wrap">
 
-  <!-- Cover -->
-  <section class="cover" id="cover">
-    <p class="hello">Curiouser and curiouser…</p>
-    <h1>Alice, something is waiting for you</h1>
-    <button class="bottle-btn" id="drink" type="button" aria-label="Press and hold to drink and open your ticket">
-      <svg viewBox="0 0 120 200" aria-hidden="true">
-        <defs>
-          <linearGradient id="glass" x1="0" x2="1">
-            <stop offset="0" stop-color="#7c5ad6" stop-opacity=".85"/>
-            <stop offset=".5" stop-color="#c58ae0" stop-opacity=".75"/>
-            <stop offset="1" stop-color="#5a3bb0" stop-opacity=".9"/>
-          </linearGradient>
-          <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ff9cbc"/>
-            <stop offset="1" stop-color="#d83a6c"/>
-          </linearGradient>
-          <clipPath id="lvl"><rect id="lvlRect" x="0" y="96" width="120" height="110"/></clipPath>
-        </defs>
-        <rect x="46" y="6" width="28" height="22" rx="4" fill="#8a5a33"/>
-        <rect x="46" y="10" width="28" height="3" fill="#6b4224"/>
-        <path d="M50 28 h20 v26 c0 8 34 22 34 60 v62 c0 10 -8 18 -18 18 H34 c-10 0 -18 -8 -18 -18 v-62 c0 -38 34 -52 34 -60z" fill="url(#glass)" stroke="#f6e7ff" stroke-width="2"/>
-        <path clip-path="url(#lvl)" d="M17 110 c0 -30 34 -44 34 -52 h18 c0 8 34 22 34 52 v66 c0 9 -7 16 -16 16 H33 c-9 0 -16 -7 -16 -16z" fill="url(#liquid)" opacity=".92"/>
-        <path d="M28 96 c0 -12 6 -22 14 -28" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <g transform="rotate(-6 60 140)">
-          <rect x="24" y="122" width="72" height="34" rx="3" fill="#fbf4e4" stroke="#2b1a20" stroke-width="1.2"/>
-          <text x="60" y="144" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="14" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#b5142f">DRINK ME</text>
-        </g>
-        <path d="M74 30 q24 6 30 22" stroke="#d1a245" stroke-width="1.5" fill="none"/>
-      </svg>
-    </button>
-    <div class="hold-bar" aria-hidden="true"><i id="holdBar"></i></div>
-    <p class="tap" id="tapLine">Press &amp; hold the bottle</p>
-  </section>
+  <!-- Intro -->
+  <div class="intro" id="cover">
+
+    <section class="scene" id="sc-env">
+      <p class="hello">Curiouser and curiouser…</p>
+      <h1>A letter has arrived for you</h1>
+      <button class="envelope" id="envelope" type="button" aria-label="Break the seal and open the letter">
+        <span class="env-back"></span>
+        <span class="env-letter">Dear Alice,</span>
+        <span class="env-front"><span>For Alice</span></span>
+        <span class="env-flap"></span>
+        <span class="seal">♥&#xFE0E;</span>
+      </button>
+      <p class="tap">Tap the seal</p>
+    </section>
+
+    <section class="scene" id="sc-letter" hidden>
+      <article class="letter" id="letter" aria-live="polite">
+        <p class="dear">Dear Alice,</p>
+        <p class="ln" id="whenLine">Tomorrow night you're going on an adventure.</p>
+        <p class="ln">There will be a castle, a garden full of lights, a white rabbit who is running late, and a queen with a terrible temper.</p>
+        <p class="ln">I'll be holding your hand the whole way round.</p>
+        <p class="ln">But first, you'll need to be small enough to fit through the door…</p>
+        <p class="ln sig">x</p>
+      </article>
+      <button class="next wait" id="toBottle" type="button">I'm ready</button>
+    </section>
+
+    <section class="scene" id="sc-bottle" hidden>
+      <p class="hello">It isn't marked "poison"…</p>
+      <h1>so it's probably fine to drink</h1>
+      <button class="bottle-btn" id="drink" type="button" aria-label="Press and hold to drink">
+        <svg viewBox="0 0 120 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="glass" x1="0" x2="1">
+              <stop offset="0" stop-color="#7c5ad6" stop-opacity=".85"/>
+              <stop offset=".5" stop-color="#c58ae0" stop-opacity=".75"/>
+              <stop offset="1" stop-color="#5a3bb0" stop-opacity=".9"/>
+            </linearGradient>
+            <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff9cbc"/>
+              <stop offset="1" stop-color="#d83a6c"/>
+            </linearGradient>
+            <clipPath id="lvl"><rect id="lvlRect" x="0" y="96" width="120" height="110"/></clipPath>
+          </defs>
+          <rect x="46" y="6" width="28" height="22" rx="4" fill="#8a5a33"/>
+          <rect x="46" y="10" width="28" height="3" fill="#6b4224"/>
+          <path d="M50 28 h20 v26 c0 8 34 22 34 60 v62 c0 10 -8 18 -18 18 H34 c-10 0 -18 -8 -18 -18 v-62 c0 -38 34 -52 34 -60z" fill="url(#glass)" stroke="#f6e7ff" stroke-width="2"/>
+          <path clip-path="url(#lvl)" d="M17 110 c0 -30 34 -44 34 -52 h18 c0 8 34 22 34 52 v66 c0 9 -7 16 -16 16 H33 c-9 0 -16 -7 -16 -16z" fill="url(#liquid)" opacity=".92"/>
+          <path d="M28 96 c0 -12 6 -22 14 -28" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <g transform="rotate(-6 60 140)">
+            <rect x="24" y="122" width="72" height="34" rx="3" fill="#fbf4e4" stroke="#2b1a20" stroke-width="1.2"/>
+            <text x="60" y="144" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="14" textLength="60" lengthAdjust="spacingAndGlyphs" fill="#b5142f">DRINK ME</text>
+          </g>
+          <path d="M74 30 q24 6 30 22" stroke="#d1a245" stroke-width="1.5" fill="none"/>
+        </svg>
+      </button>
+      <div class="hold-bar" aria-hidden="true"><i id="holdBar"></i></div>
+      <p class="tap" id="tapLine">Press &amp; hold the bottle</p>
+    </section>
+
+    <section class="scene" id="sc-door" hidden>
+      <p class="hello">Now you're exactly the right size…</p>
+      <h1>but the little door is locked</h1>
+      <div class="door-stage">
+        <div class="door-frame" id="doorFrame">
+          <div class="door-light"></div>
+          <div class="door" id="door"><span class="knob"></span><span class="keyhole" id="keyhole"></span></div>
+        </div>
+        <button class="key idle" id="key" type="button" aria-label="Golden key. Drag it to the keyhole, or tap it.">
+          <svg viewBox="0 0 100 46" aria-hidden="true">
+            <defs><linearGradient id="keyGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#e2b453"/><stop offset="1" stop-color="#9a6e22"/></linearGradient></defs>
+            <circle cx="18" cy="23" r="13" fill="none" stroke="url(#keyGold)" stroke-width="6"/>
+            <path d="M18 14 c-4 4 -4 14 0 18 c4 -4 4 -14 0 -18z" fill="url(#keyGold)"/>
+            <rect x="30" y="20" width="62" height="6" rx="3" fill="url(#keyGold)"/>
+            <rect x="74" y="24" width="6" height="13" rx="1.5" fill="url(#keyGold)"/>
+            <rect x="84" y="24" width="6" height="9" rx="1.5" fill="url(#keyGold)"/>
+            <circle cx="36" cy="23" r="4.5" fill="url(#keyGold)"/>
+          </svg>
+        </button>
+      </div>
+      <p class="tap" id="keyTap">Drag the golden key to the keyhole</p>
+    </section>
+  </div>
 
   <!-- Revealed -->
   <main class="main" id="main" hidden>
@@ -610,6 +760,19 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
     chime: function () { if (!audio()) return; var t = ac.currentTime; [0, 2, 4].forEach(function (n, i) { bell(PENTA[n + 3], t + i * 0.09, 0.15); }); },
     stamp: function () { if (!audio()) return; var t = ac.currentTime; tone(140, t, 0.18, 0.35, "sine", 70); noise(t, 0.08, 0.2, 1200, 600, 1); },
     fanfare: function () { if (!audio()) return; var t = ac.currentTime; [0, 2, 4, 5, 7, 8, 7, 8].forEach(function (n, i) { bell(PENTA[n], t + i * 0.11, 0.16); }); },
+    seal: function () { if (!audio()) return; var t = ac.currentTime; noise(t, 0.09, 0.3, 3000, 1400, 1.5); tone(190, t, 0.16, 0.25, "sine", 90); },
+    paper: function () { if (!audio()) return; var t = ac.currentTime; noise(t, 0.55, 0.09, 2400, 4800, 0.6); },
+    line: function (i) { if (!audio()) return; var t = ac.currentTime; bell(PENTA[[0, 2, 4, 3, 5, 7][i % 6]], t, 0.08); },
+    shrink: function () { if (!audio()) return; var t = ac.currentTime; tone(1100, t, 1.0, 0.07, "triangle", 160); for (var i = 0; i < 6; i++) bell(PENTA[8 - i], t + i * 0.11, 0.1); },
+    clink: function () { if (!audio()) return; var t = ac.currentTime; tone(2600, t + 0.35, 0.12, 0.08); tone(3400, t + 0.4, 0.16, 0.06); },
+    unlock: function () { if (!audio()) return; var t = ac.currentTime; noise(t, 0.05, 0.3, 2600, 1800, 2); tone(620, t, 0.09, 0.05, "square", 420); },
+    door: function () {
+      if (!audio()) return; var t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(80, t); o.frequency.linearRampToValueAtTime(150, t + 0.6); o.frequency.linearRampToValueAtTime(95, t + 1.1);
+      f.type = "lowpass"; f.frequency.value = 700; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 1.25);
+    },
+    light: function () { if (!audio()) return; var t = ac.currentTime; noise(t, 1.0, 0.1, 300, 3200, 0.6); [0, 2, 4, 7].forEach(function (n) { bell(PENTA[n], t + 0.1, 0.1); }); },
     cat: function () { if (!audio()) return; var t = ac.currentTime; tone(520, t, 0.5, 0.12, "triangle", 760); tone(760, t + 0.35, 0.7, 0.1, "triangle", 430); }
   };
   function paintSound() {
@@ -766,12 +929,64 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
   }
 
   /* =========================================================
-     Cover: press and hold the bottle to drink
+     Intro: letter → letter read → drink me → little door → fall
      ========================================================= */
-  var cover = $("cover"), main = $("main"), drink = $("drink"), holdBar = $("holdBar"), tapLine = $("tapLine"), lvl = $("lvlRect");
-  var holding = false, prog = 0, lastGulp = 0, drunk = false, lastT = 0, HOLD_MS = 1700;
+  var cover = $("cover"), main = $("main"), flood = $("flood");
   Array.prototype.forEach.call(main.children, function (el, i) { el.style.setProperty("--i", i); });
+  function later(fn, ms) { return setTimeout(fn, reduce ? Math.min(ms, 60) : ms); }
+  var scenes = { env: $("sc-env"), letter: $("sc-letter"), bottle: $("sc-bottle"), door: $("sc-door") }, current = "env";
+  function goScene(name) {
+    var from = scenes[current], to = scenes[name];
+    from.classList.add("out");
+    later(function () {
+      from.hidden = true; from.classList.remove("out", "in");
+      to.hidden = false; to.classList.remove("out"); to.classList.add("in"); current = name;
+      if (name === "letter") startLetter();
+      if (name === "door") startDoor();
+    }, 550);
+  }
 
+  /* 1. Envelope */
+  var envelope = $("envelope"), opened = false;
+  envelope.addEventListener("click", function () {
+    if (opened) return; opened = true; audio(); sfx.seal();
+    envelope.classList.add("open");
+    later(function () { envelope.classList.add("lifted"); sfx.paper(); }, 600);
+    later(function () { goScene("letter"); }, 1900);
+  });
+
+  /* 2. Letter writes itself */
+  var lines = document.querySelectorAll("#letter .ln"), lineIdx = 0, lineTimer = null, toBottle = $("toBottle");
+  (function () {
+    var d = new Date(), when = "On Saturday night";
+    if (d.getFullYear() === 2026 && d.getMonth() === 11) {
+      if (d.getDate() === 5) when = "Tonight";
+      else if (d.getDate() === 4) when = "Tomorrow night";
+    }
+    $("whenLine").textContent = when + " you're going on an adventure.";
+  })();
+  function showLine() {
+    if (lineIdx >= lines.length) { toBottle.classList.remove("wait"); return; }
+    var el = lines[lineIdx]; el.classList.add("show"); sfx.line(lineIdx); lineIdx++;
+    var wait = lineIdx === lines.length ? 900 : Math.min(4200, 1100 + el.textContent.length * 26);
+    lineTimer = later(showLine, wait);
+  }
+  function startLetter() {
+    clearTimeout(lineTimer); lineIdx = 0;
+    Array.prototype.forEach.call(lines, function (l) { l.classList.remove("show"); });
+    toBottle.classList.add("wait");
+    lineTimer = later(showLine, 700);
+  }
+  $("letter").addEventListener("click", function () {
+    clearTimeout(lineTimer);
+    Array.prototype.forEach.call(lines, function (l) { l.classList.add("show"); });
+    lineIdx = lines.length; toBottle.classList.remove("wait");
+  });
+  toBottle.addEventListener("click", function () { sfx.chime(); goScene("bottle"); });
+
+  /* 3. Press and hold to drink */
+  var drink = $("drink"), holdBar = $("holdBar"), tapLine = $("tapLine"), lvl = $("lvlRect");
+  var holding = false, prog = 0, lastGulp = 0, drunk = false, lastT = 0, HOLD_MS = 1900;
   function setLevel() { lvl.setAttribute("y", 96 + prog * 100); holdBar.style.width = (prog * 100) + "%"; }
   function holdLoop(now) {
     var dt = lastT ? Math.min(50, now - lastT) : 16; lastT = now;
@@ -800,19 +1015,73 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
   drink.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   drink.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold(e); });
   drink.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") endHold(); });
-
   function finishDrink() {
-    drunk = true; endHold(); set("alice-revealed", "1");
-    tapLine.textContent = "Oh! I'm shrinking!";
-    if (reduce) { showMain(false); sfx.land(); return; }
-    sfx.fall();
-    cover.classList.add("shrinking");
-    setTimeout(function () {
-      runFall(function () {
-        showMain(true); sfx.land();
-        $("fall").classList.remove("on");
-      });
-    }, 600);
+    drunk = true; endHold();
+    tapLine.textContent = "Oh! I'm shrinking!"; sfx.shrink();
+    scenes.bottle.classList.add("shrinking");
+    later(function () { goScene("door"); }, 1000);
+  }
+
+  /* 4. The little door and the golden key */
+  var key = $("key"), keyhole = $("keyhole"), door = $("door"), keyTap = $("keyTap");
+  var kd = null, kx = 0, ky = 0, used = false, hintTimer = null;
+  function startDoor() {
+    var f = $("doorFrame"); f.classList.remove("grow"); void f.offsetWidth; f.classList.add("grow");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { if (!used) keyTap.textContent = "Or just tap the key"; }, 8000);
+  }
+  function placeKey(x, y, snap, extra) {
+    kx = x; ky = y; key.classList.toggle("snap", !!snap);
+    key.style.transform = "translate(" + x + "px," + y + "px)" + (extra || "");
+  }
+  function holeTarget() {
+    var h = keyhole.getBoundingClientRect(), k = key.getBoundingClientRect();
+    return { x: kx + (h.left + h.width / 2) - (k.left + k.width * .88), y: ky + (h.top + h.height * .3) - (k.top + k.height / 2) };
+  }
+  function nearHole() { var t = holeTarget(); return Math.hypot(t.x - kx, t.y - ky) < 46; }
+  key.addEventListener("pointerdown", function (e) {
+    if (used) return; audio();
+    try { key.setPointerCapture(e.pointerId); } catch (x) {}
+    kd = { ox: e.clientX - kx, oy: e.clientY - ky, sx: e.clientX, sy: e.clientY, moved: false };
+    key.classList.remove("idle", "snap");
+  });
+  key.addEventListener("pointermove", function (e) {
+    if (!kd) return;
+    if (Math.abs(e.clientX - kd.sx) + Math.abs(e.clientY - kd.sy) > 8) kd.moved = true;
+    placeKey(e.clientX - kd.ox, e.clientY - kd.oy, false);
+    keyhole.classList.toggle("near", nearHole());
+  });
+  key.addEventListener("pointerup", function () {
+    if (!kd) return; var moved = kd.moved; kd = null;
+    if (!moved || nearHole()) useKey();
+    else { placeKey(0, 0, true); key.classList.add("idle"); keyhole.classList.remove("near"); }
+  });
+  key.addEventListener("pointercancel", function () { kd = null; if (!used) { placeKey(0, 0, true); key.classList.add("idle"); } });
+  key.addEventListener("click", function (e) { if (e.detail === 0) useKey(); });
+  function useKey() {
+    if (used) return; used = true; clearTimeout(hintTimer);
+    keyhole.classList.remove("near"); key.classList.remove("idle");
+    var t = holeTarget();
+    placeKey(t.x, t.y, true, " scale(.75)"); sfx.clink();
+    later(function () { placeKey(t.x, t.y, true, " scale(.75) rotate(90deg)"); sfx.unlock(); keyTap.textContent = "Click!"; }, 600);
+    later(function () { key.style.opacity = "0"; door.classList.add("open"); sfx.door(); keyTap.textContent = "Through you go…"; }, 1250);
+    later(function () { flood.classList.add("on"); sfx.light(); }, 2300);
+    later(function () {
+      set("alice-revealed", "1");
+      if (reduce) { flood.classList.remove("on"); showMain(false); sfx.land(); return; }
+      cover.hidden = true; sfx.fall();
+      runFall(function () { showMain(true); sfx.land(); $("fall").classList.remove("on"); });
+      flood.classList.remove("on");
+    }, 3100);
+  }
+
+  function resetIntro() {
+    Object.keys(scenes).forEach(function (k) { scenes[k].hidden = k !== "env"; scenes[k].classList.remove("in", "out", "shrinking"); });
+    current = "env"; opened = false; envelope.classList.remove("open", "lifted");
+    clearTimeout(lineTimer); Array.prototype.forEach.call(lines, function (l) { l.classList.remove("show"); }); toBottle.classList.add("wait");
+    drunk = false; prog = 0; setLevel(); tapLine.textContent = "Press & hold the bottle";
+    used = false; door.classList.remove("open"); key.style.opacity = ""; placeKey(0, 0, false); key.classList.add("idle");
+    keyTap.textContent = "Drag the golden key to the keyhole";
   }
   function showMain(animate) {
     cover.hidden = true; main.hidden = false;
@@ -824,8 +1093,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
   $("again").addEventListener("click", function () {
     del("alice-revealed");
     main.hidden = true; main.classList.remove("enter");
-    drunk = false; prog = 0; setLevel(); tapLine.textContent = "Press & hold the bottle";
-    cover.classList.remove("shrinking"); cover.hidden = false; window.scrollTo(0, 0);
+    resetIntro(); cover.hidden = false; window.scrollTo(0, 0);
   });
 
   /* =========================================================
@@ -999,6 +1267,5 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 
   if (get("alice-revealed") === "1") showMain(false);
 })();
 </script>
-
 </body>
 </html>
